@@ -31,12 +31,12 @@ services:
         value: noreply@yourapp.com
       - key: APP_URL
         fromService:
-          type: static
+          type: static_site
           name: payment-system-frontend
           property: url
 
   # Frontend Static Site
-  - type: static
+  - type: static_site
     name: payment-system-frontend
     env: static
     plan: free
