@@ -7,6 +7,10 @@ async function seedPlans() {
     console.log('🌱 Seeding subscription plans...');
 
     try {
+        // Clear existing plans
+        console.log('🧹 Clearing existing plans...');
+        await prisma.plan.deleteMany();
+
         // Create Basic Plan
         const basic = await prisma.plan.create({
             data: {
@@ -16,13 +20,13 @@ async function seedPlans() {
                 currency: 'usd',
                 interval: 'MONTH',
                 intervalCount: 1,
-                features: JSON.stringify([
+                features: [
                     'Up to 5 projects',
                     '10GB storage',
                     'Email support',
                     'Basic analytics',
                     'Community access'
-                ]),
+                ],
                 isActive: true,
                 trialDays: 14
             }
@@ -38,7 +42,7 @@ async function seedPlans() {
                 currency: 'usd',
                 interval: 'MONTH',
                 intervalCount: 1,
-                features: JSON.stringify([
+                features: [
                     'Unlimited projects',
                     '100GB storage',
                     'Priority support',
@@ -46,7 +50,7 @@ async function seedPlans() {
                     'Team collaboration',
                     'API access',
                     'Custom integrations'
-                ]),
+                ],
                 isActive: true,
                 trialDays: 14
             }
@@ -62,7 +66,7 @@ async function seedPlans() {
                 currency: 'usd',
                 interval: 'MONTH',
                 intervalCount: 1,
-                features: JSON.stringify([
+                features: [
                     'Everything in Pro',
                     'Unlimited storage',
                     '24/7 phone support',
@@ -71,7 +75,7 @@ async function seedPlans() {
                     'Advanced security',
                     'On-premise option',
                     'Training & onboarding'
-                ]),
+                ],
                 isActive: true,
                 trialDays: 30
             }
@@ -87,14 +91,14 @@ async function seedPlans() {
                 currency: 'usd',
                 interval: 'YEAR',
                 intervalCount: 1,
-                features: JSON.stringify([
+                features: [
                     'Up to 5 projects',
                     '10GB storage',
                     'Email support',
                     'Basic analytics',
                     'Community access',
                     '💰 Save 20% with annual billing'
-                ]),
+                ],
                 isActive: true,
                 trialDays: 14
             }
@@ -109,7 +113,7 @@ async function seedPlans() {
                 currency: 'usd',
                 interval: 'YEAR',
                 intervalCount: 1,
-                features: JSON.stringify([
+                features: [
                     'Unlimited projects',
                     '100GB storage',
                     'Priority support',
@@ -118,7 +122,7 @@ async function seedPlans() {
                     'API access',
                     'Custom integrations',
                     '💰 Save 20% with annual billing'
-                ]),
+                ],
                 isActive: true,
                 trialDays: 14
             }
@@ -133,7 +137,7 @@ async function seedPlans() {
                 currency: 'usd',
                 interval: 'YEAR',
                 intervalCount: 1,
-                features: JSON.stringify([
+                features: [
                     'Everything in Pro',
                     'Unlimited storage',
                     '24/7 phone support',
@@ -143,7 +147,7 @@ async function seedPlans() {
                     'On-premise option',
                     'Training & onboarding',
                     '💰 Save 20% with annual billing'
-                ]),
+                ],
                 isActive: true,
                 trialDays: 30
             }

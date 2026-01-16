@@ -1,4 +1,9 @@
 require('dotenv').config();
+const { validateEnv } = require('./config/env');
+
+// Validate environment variables before anything else
+validateEnv();
+
 const express = require('express');
 const cors = require('cors');
 const { startCronJobs } = require('./jobs/billingCron');

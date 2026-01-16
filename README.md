@@ -302,9 +302,25 @@ npx prisma migrate deploy
 
 ### Recommended Platforms
 
-- **Backend**: Heroku, Railway, Render
+- **Backend**: Heroku, Railway, Render (see [Render Deployment](#render-deployment))
 - **Frontend**: Vercel, Netlify
 - **Database**: Heroku Postgres, Supabase, Railway
+
+### Render Deployment
+
+1. **Create Web Service**: Connect your GitHub repository to Render.
+2. **Build Command**: `npm install && npx prisma generate`
+3. **Start Command**: `node src/server.js` (or `npm start`)
+4. **Environment Variables**:
+   Add the following in the **Environment** tab:
+   - `STRIPE_SECRET_KEY`: Your Stripe secret key.
+   - `DATABASE_URL`: Your PostgreSQL connection string.
+   - `JWT_SECRET`: A secure random string for tokens.
+   - `STRIPE_WEBHOOK_SECRET`: Your Stripe webhook secret.
+   - `NODE_ENV`: `production`
+   - `APP_URL`: Your frontend URL.
+   - `API_URL`: Your backend URL.
+5. **Database**: If using Render PostgreSQL, the `DATABASE_URL` will be provided automatically if you link the services.
 
 ## Troubleshooting
 
