@@ -1,0 +1,232 @@
+// Prisma Schema for Payment and Subscription System
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User/Customer Model
+model Customer {
+  id                String            @id @default(uuid())
+  email             String            @unique
+  name              String
+  passwordHash      String
+  stripeCustomerId  String?           @unique
+  role              Role              @default(USER)
+  
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  
+  subscriptions     Subscription[]
+  payments          Payment[]
+  invoices          Invoice[]
+  paymentMethods    PaymentMethod[]
+  
+  @@map("customers")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+// Subscription Plan Model
+model Plan {
+  id                String            @id @default(uuid())
+  name              String
+  description       String?
+  stripePriceId     String?           @unique
+  stripeProductId   String?           @unique
+  
+  amount            Int               // in cents
+  currency          String            @default("usd")
+  interval          BillingInterval
+  intervalCount     Int               @default(1)
+  
+  features          Json              // Array of feature strings
+  isActive          Boolean           @default(true)
+  trialDays         Int               @default(0)
+  
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  
+  subscriptions     Subscription[]
+  
+  @@map("plans")
+}
+
+enum BillingInterval {
+  DAY
+  WEEK
+  MONTH
+  YEAR
+}
+
+// Subscription Model
+model Subscription {
+  id                    String                @id @default(uuid())
+  customerId            String
+  planId                String
+  stripeSubscriptionId  String?               @unique
+  
+  status                SubscriptionStatus    @default(ACTIVE)
+  currentPeriodStart    DateTime
+  currentPeriodEnd      DateTime
+  cancelAtPeriodEnd     Boolean               @default(false)
+  canceledAt            DateTime?
+  trialEnd              DateTime?
+  
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+  
+  customer              Customer              @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  plan                  Plan                  @relation(fields: [planId], references: [id])
+  invoices              Invoice[]
+  
+  @@index([customerId])
+  @@index([planId])
+  @@map("subscriptions")
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  TRIALING
+  PAST_DUE
+  CANCELED
+  UNPAID
+  PAUSED
+}
+
+// Payment Model
+model Payment {
+  id                  String          @id @default(uuid())
+  customerId          String
+  invoiceId           String?
+  stripePaymentId     String?         @unique
+  
+  amount              Int             // in cents
+  currency            String          @default("usd")
+  status              PaymentStatus
+  paymentMethodType   String?         // card, bank_transfer, etc.
+  
+  metadata            Json?
+  failureReason       String?
+  
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  
+  customer            Customer        @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  invoice             Invoice?        @relation(fields: [invoiceId], references: [id])
+  dunningAttempts     DunningAttempt[]
+  
+  @@index([customerId])
+  @@index([invoiceId])
+  @@map("payments")
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+  CANCELED
+}
+
+// Invoice Model
+model Invoice {
+  id                  String          @id @default(uuid())
+  customerId          String
+  subscriptionId      String?
+  stripeInvoiceId     String?         @unique
+  
+  number              String          @unique
+  status              InvoiceStatus
+  
+  subtotal            Int             // in cents
+  tax                 Int             @default(0)
+  total               Int
+  amountPaid          Int             @default(0)
+  amountDue           Int
+  
+  currency            String          @default("usd")
+  dueDate             DateTime?
+  paidAt              DateTime?
+  
+  invoiceUrl          String?
+  pdfUrl              String?
+  
+  lineItems           Json            // Array of line items
+  metadata            Json?
+  
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  
+  customer            Customer        @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  subscription        Subscription?   @relation(fields: [subscriptionId], references: [id])
+  payments            Payment[]
+  
+  @@index([customerId])
+  @@index([subscriptionId])
+  @@map("invoices")
+}
+
+enum InvoiceStatus {
+  DRAFT
+  OPEN
+  PAID
+  VOID
+  UNCOLLECTIBLE
+}
+
+// Payment Method Model
+model PaymentMethod {
+  id                    String    @id @default(uuid())
+  customerId            String
+  stripePaymentMethodId String    @unique
+  
+  type                  String    // card, bank_account, etc.
+  cardBrand             String?
+  cardLast4             String?
+  cardExpMonth          Int?
+  cardExpYear           Int?
+  
+  isDefault             Boolean   @default(false)
+  
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  
+  customer              Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  
+  @@index([customerId])
+  @@map("payment_methods")
+}
+
+// Dunning Management Model
+model DunningAttempt {
+  id                String          @id @default(uuid())
+  paymentId         String
+  
+  attemptNumber     Int
+  status            DunningStatus
+  errorMessage      String?
+  
+  nextRetryAt       DateTime?
+  attemptedAt       DateTime        @default(now())
+  
+  payment           Payment         @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  
+  @@index([paymentId])
+  @@map("dunning_attempts")
+}
+
+enum DunningStatus {
+  PENDING
+  RETRYING
+  SUCCESS
+  FAILED
+  ABANDONED
+}
