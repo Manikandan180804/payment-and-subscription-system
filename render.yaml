@@ -35,9 +35,9 @@ services:
           name: payment-system-frontend
           property: url
 
+staticSites:
   # Frontend Static Site
-  - type: static_site
-    name: payment-system-frontend
+  - name: payment-system-frontend
     env: static
     plan: free
     buildCommand: cd frontend && npm install && npm run build
